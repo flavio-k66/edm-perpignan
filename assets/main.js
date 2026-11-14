@@ -231,6 +231,8 @@
     });
     const tel = $('#f-tel', steps[s]);
     if (tel && tel.value.trim() && tel.value.replace(/\D/g, '').length < 9) { ok = false; tel.closest('.field').classList.add('is-error'); msg = 'Vérifiez votre numéro de téléphone.'; }
+    const desc = $('#f-desc', steps[s]);
+    if (desc && desc.value.trim() && desc.value.trim().length < 20) { ok = false; desc.closest('.field').classList.add('is-error'); msg = 'Dites-nous en un peu plus : ce qui ne marche pas, depuis quand…'; }
     if (!ok) { err.textContent = msg || 'Merci de compléter les champs obligatoires.'; err.hidden = false; }
     return ok;
   };

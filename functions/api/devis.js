@@ -9,7 +9,7 @@ const FIELDS = [
   ["Appareil", "Appareil"],
   ["Marque", "Marque"],
   ["Modèle", "Modèle / référence"],
-  ["Description", "Panne / besoin"],
+  ["Description", "Message du client"],
   ["Lieu", "Lieu d'intervention"],
   ["Urgence", "Urgence"],
   ["Nom", "Nom"],
