@@ -31,7 +31,7 @@ function toBase64(buffer) {
   return btoa(bin);
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   let data;
   try {
     data = await request.formData();
@@ -44,6 +44,7 @@ export async function onRequestPost({ request, env }) {
   if (!v.Nom || !v.Description || !v.Commune || v["Téléphone"].replace(/\D/g, "").length < 9) {
     return json({ ok: false, error: "champs" }, 400);
   }
+  waitUntil(versEspace(v, data)); // copie dans l'espace client, même si le mail échoue
   if (!env.RESEND_API_KEY || !env.DEVIS_TO || !env.DEVIS_FROM) return json({ ok: false, error: "config" }, 503);
 
   const rows = FIELDS.filter(([k]) => v[k]).map(([k, label]) => [label, v[k]]);
@@ -84,4 +85,23 @@ export async function onRequestPost({ request, env }) {
   } catch {
     return json({ ok: false, error: "reseau" }, 503);
   }
+}
+
+// Copie de la demande dans l'espace client EDM (espace.roviaagency.com). N'empêche jamais l'envoi du mail.
+async function versEspace(v, data) {
+  try {
+    const f = new FormData();
+    f.set("nom", v.Nom);
+    f.set("telephone", v["Téléphone"]);
+    f.set("email", v.email);
+    f.set("ville", v.Commune);
+    f.set("titre", [v.Appareil || v.Demande || "Demande de devis", v.Marque].filter(Boolean).join(" · "));
+    f.set("message", v.Description);
+    f.set("urgent", /^urgente/i.test(v.Urgence) ? "1" : "");
+    const garder = ["Profil", "Demande", "Marque", "Modèle", "Lieu", "Urgence", "Établissement"];
+    f.set("details", JSON.stringify(FIELDS.filter(([k]) => garder.includes(k) && v[k]).map(([k, label]) => [label, v[k]])));
+    const photo = data.get("attachment");
+    if (photo && typeof photo === "object" && photo.size > 0 && photo.size <= MAX_PHOTO) f.set("photo", photo, photo.name || "photo.jpg");
+    await fetch("https://espace.roviaagency.com/api/demande/edm", { method: "POST", body: f });
+  } catch {}
 }

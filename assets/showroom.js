@@ -43,8 +43,8 @@
           <p class="cp__desc">${esc(p.description)}</p>
           <div class="cp__foot">
             ${p.prix ? `<b class="cp__prix">${esc(p.prix)}</b>` : ''}
-            <a class="cp__pdf" href="${esc(p.pdf)}" target="_blank" rel="noopener">Fiche technique <small>PDF</small></a>
-            <button type="button" class="btn btn--red btn--sm cp__add" data-add="${esc(p.slug)}">${p.prix ? 'Demander ce produit' : 'Demander un devis'}</button>
+            <a class="cp__pdf" href="${esc(p.pdf)}" target="_blank" rel="noopener" data-rovia-produit="${esc(p.marque)} · ${esc(p.nom)}">Fiche technique <small>PDF</small></a>
+            <button type="button" class="btn btn--red btn--sm cp__add" data-add="${esc(p.slug)}" data-rovia-produit="${esc(p.marque)} · ${esc(p.nom)}">${p.prix ? 'Demander ce produit' : 'Demander un devis'}</button>
           </div>
         </div>
       </article>`).join('');
